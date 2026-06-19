@@ -16,7 +16,6 @@ export const colors = {
   green: "#4CAF50",
   border: "#1f2229",
 };
-
 const theme = createTheme({
   direction: "rtl",
   palette: {

@@ -11,6 +11,7 @@ import App from "./App.jsx";
 import theme from "./theme/theme.js";
 import { FavoritesProvider } from "./context/FavoritesContext.jsx";
 import "./index.css";
+import { RTL } from "./RTL.js";
 
 // Emotion cache with RTL plugin so MUI generates RTL-aware styles
 const rtlCache = createCache({
@@ -20,6 +21,8 @@ const rtlCache = createCache({
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
+    <RTL>
+
     <CacheProvider value={rtlCache}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
@@ -30,5 +33,6 @@ createRoot(document.getElementById("root")).render(
         </BrowserRouter>
       </ThemeProvider>
     </CacheProvider>
+    </RTL>
   </StrictMode>
 );

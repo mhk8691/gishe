@@ -8,9 +8,10 @@ import MediaRow from "./MediaRow";
 export default function DetailRow({ title, items, moreTo }) {
   if (!items?.length) return null;
   return (
-    <Box sx={{ mt: 4 }}>
+    <Box sx={{ mt: 4 ,}}>
       <Box
         sx={{
+          flexDirection:'row-reverse',
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",

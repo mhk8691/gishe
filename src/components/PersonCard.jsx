@@ -66,6 +66,7 @@ export default function PersonCard({ person }) {
           fontSize: 13.5,
           fontWeight: 700,
           minHeight: 38,
+          
         }}
       >
         {person.name}
