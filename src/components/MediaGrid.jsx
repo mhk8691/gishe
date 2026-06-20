@@ -1,26 +1,33 @@
-import { Box, Grid, Pagination, PaginationItem } from "@mui/material";
+import { Box, Pagination, PaginationItem } from "@mui/material";
 import { Link } from "react-router-dom";
 
 import MediaCard from "./MediaCard";
 
+// Responsive media grid. 5 cards per row on desktop, as requested.
+// Uses CSS grid with explicit column counts per breakpoint so we can hit
+// exactly 5 columns on large screens (MUI's 12-col Grid can't divide evenly).
 export default function MediaGrid({ items = [], page = 1, totalPages = 1, onPage }) {
   return (
     <Box>
-      <Grid container spacing={2}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "repeat(2, 1fr)",
+            sm: "repeat(3, 1fr)",
+            md: "repeat(4, 1fr)",
+            lg: "repeat(5, 1fr)",
+            xl: "repeat(5, 1fr)",
+          },
+          gap: 2,
+        }}
+      >
         {items.map((item) => (
-          <Grid
-            item
-            key={`${item.type}-${item.id}`}
-            xs={6}
-            sm={4}
-            md={6}
-            lg={2}
-            xl={2}
-          >
+          <Box key={`${item.type}-${item.id}`}>
             <MediaCard item={item} />
-          </Grid>
+          </Box>
         ))}
-      </Grid>
+      </Box>
 
       {totalPages > 1 && (
         <Box sx={{ display: "flex", justifyContent: "center", mt: 5, mb: 2 }}>
