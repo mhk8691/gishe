@@ -197,7 +197,6 @@ export default function MediaCard({ item }) {
             fontSize: 13,
             borderRadius: 2,
             justifyContent: "center",
-            textAlign: "center",
           },
         }}
       />

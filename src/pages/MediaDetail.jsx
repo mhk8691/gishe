@@ -67,7 +67,10 @@ export default function MediaDetail({ id, type, fetcher }) {
   if (error || !data)
     return <ErrorState message="اطلاعات این عنوان در دسترس نیست." />;
 
-  const title = type === "movie" ? data.title : data.name;
+const title =
+  type === "movie"
+    ? data.original_title || data.title
+    : data.original_name || data.name;
   const date = type === "movie" ? data.release_date : data.first_air_date;
   const year = date ? new Date(date).getFullYear() : "";
   const saved = isFavorite(type, data.id);
@@ -226,11 +229,23 @@ export default function MediaDetail({ id, type, fetcher }) {
           {title}
         </Typography>
 
-        {data.original_title && data.original_title !== title && (
-          <Typography sx={{ color: T.muted, fontSize: 14, mb: 1.5, fontStyle: "italic" }}>
-            {data.original_title}
-          </Typography>
-        )}
+       {((type === "movie" &&
+  data.original_title &&
+  data.original_title !== title) ||
+  (type === "tv" &&
+  data.original_name &&
+  data.original_name !== title)) && (
+  <Typography
+    sx={{
+      color: T.muted,
+      fontSize: 14,
+      mb: 1.5,
+      fontStyle: "italic",
+    }}
+  >
+    {type === "movie" ? data.original_title : data.original_name}
+  </Typography>
+)}
 
         <Box sx={{
           mx: "auto", my: 2,
