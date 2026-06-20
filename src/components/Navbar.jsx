@@ -26,7 +26,6 @@ import LiveSearch from "./LiveSearch";
 import { useFavorites } from "../context/FavoritesContext";
 
 const NAV_LINKS = [
-  { label: "خانه", to: "/" },
   { label: "فیلم‌ها", to: "/movies" },
   { label: "سریال‌ها", to: "/tv" },
   { label: "۲۵۰ برتر", to: "/top" },
@@ -73,21 +72,7 @@ export default function Navbar() {
             flexShrink: 0,
           }}
         >
-          <Box
-            sx={{
-              width: 34,
-              height: 34,
-              borderRadius: 2,
-              bgcolor: "primary.main",
-              display: "grid",
-              placeItems: "center",
-              color: "#fff",
-              fontWeight: 900,
-              fontSize: 18,
-            }}
-          >
-            گ
-          </Box>
+          
           <Typography
             sx={{
               fontWeight: 900,

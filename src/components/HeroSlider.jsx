@@ -16,27 +16,41 @@ import {
   Chip,
 } from "@mui/material";
 
-import AddIcon from "@mui/icons-material/Add";
 import StarIcon from "@mui/icons-material/Star";
 import PlayCircleFilledIcon from "@mui/icons-material/PlayCircleFilled";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import FavoriteIcon from "@mui/icons-material/Favorite";
 
 import { backdrop, toPersianDigits } from "../api/tmdb";
+import { useFavorites } from "../context/FavoritesContext";
 
 /* ---------------- Hero Slide ---------------- */
 
 function HeroSlide({ item }) {
   const navigate = useNavigate();
   const [loaded, setLoaded] = useState(false);
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const type = item.media_type === "tv" ? "tv" : "movie";
-
   const title = type === "movie" ? item.title : item.name;
-
   const year = (
     type === "movie"
       ? item.release_date
       : item.first_air_date
   )?.slice(0, 4);
+  
+  const saved = isFavorite(type, item.id);
+
+  const handleSave = () => {
+    toggleFavorite({ 
+      id: item.id, 
+      type, 
+      title, 
+      poster: item.poster_path, 
+      rating: item.vote_average, 
+      date: type === "movie" ? item.release_date : item.first_air_date 
+    });
+  };
 
   return (
     <Box sx={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}>
@@ -166,17 +180,26 @@ function HeroSlide({ item }) {
 
           <Button
             variant="outlined"
+            onClick={handleSave}
+            endIcon={saved ? 
+              <FavoriteIcon sx={{ color: "#E85B7A" }} /> : 
+              <FavoriteBorderIcon />
+            }
             sx={{
-              color: "#fff",
-              borderColor: "rgba(255,255,255,.4)",
-              bgcolor: "rgba(255,255,255,.12)",
+              borderColor: saved ? "#E85B7A" : "rgba(255,255,255,.4)",
+              color: saved ? "#E85B7A" : "#fff",
+              bgcolor: saved ? "rgba(232,91,122,0.12)" : "rgba(255,255,255,.12)",
               borderRadius: 2,
               px: 3,
               py: 1.2,
+              "&:hover": {
+                borderColor: saved ? "#E85B7A" : "#fff",
+                bgcolor: saved ? "rgba(232,91,122,0.2)" : "rgba(255,255,255,.2)",
+              },
+              transition: "all .2s",
             }}
           >
-            <AddIcon sx={{ mr: 1 }} />
-            افزودن به لیست
+            {saved ? "در لیست شما" : "افزودن به لیست"}
           </Button>
         </Box>
       </Box>
@@ -242,7 +265,6 @@ export default function HeroSlider({ items = [], loading = false }) {
           swiperRef.current = swiper;
         }}
         onSlideChange={() => {
-          // جلوگیری از قاطی شدن تایمر بعد از pagination click
           if (swiperRef.current?.autoplay) {
             swiperRef.current.autoplay.stop();
             swiperRef.current.autoplay.start();
