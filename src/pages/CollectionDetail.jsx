@@ -135,7 +135,7 @@ export default function CollectionDetail() {
           </Button>
           <Button
             variant="outlined"
-            startIcon={<ArrowBackIosNewIcon />}
+            endIcon={<ArrowBackIosNewIcon />}
             onClick={() => navigate(-1)}
             sx={{ borderRadius: 3 }}
           >
@@ -147,11 +147,23 @@ export default function CollectionDetail() {
           فیلم‌های این کالکشن
         </Typography>
         <Grid container spacing={2}>
-          {parts.map((m) => (
-            <Grid item key={m.id} xs={6} sm={4} md={3} lg={2}>
-              <MediaCard item={m} />
-            </Grid>
-          ))}
+        <Grid container spacing={2}>
+  {parts.map((m) => (
+    <Grid
+      item
+      key={m.id}
+      sx={{
+        width: {
+          xs: '50%',   
+          sm: '33.33%', 
+          md: '18%',   // 5 تا
+        },
+      }}
+    >
+      <MediaCard item={m} />
+    </Grid>
+  ))}
+</Grid>
         </Grid>
       </PageContainer>
 

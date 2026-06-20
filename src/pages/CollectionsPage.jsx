@@ -45,7 +45,13 @@ export default function CollectionsPage() {
       ) : (
         <Grid container spacing={2.5}>
           {items.map((c) => (
-            <Grid item key={c.id} xs={12} sm={6} md={4} lg={3}>
+            <Grid item key={c.id}   sx={{
+        width: {
+          xs: '50%',   
+          sm: '33.33%', 
+          md: '30%',   // 5 تا
+        },
+      }}>
               <CollectionCard collection={c} />
             </Grid>
           ))}

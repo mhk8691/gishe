@@ -110,7 +110,13 @@ export default function PersonDetail() {
           </Typography>
           <Grid container spacing={2}>
             {filmography.map((m) => (
-              <Grid item key={`${m.type}-${m.id}`} xs={6} sm={4} md={3} lg={2}>
+              <Grid item key={`${m.type}-${m.id}`}   sx={{
+        width: {
+          xs: '50%',   
+          sm: '33.33%', 
+          md: '18%',   // 5 تا
+        },
+      }}>
                 <MediaCard item={m} />
               </Grid>
             ))}

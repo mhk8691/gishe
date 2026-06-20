@@ -31,7 +31,7 @@ const client = axios.create({
   baseURL: BASE_URL,
   params: {
     api_key: API_KEY,
-    language: "en",
+    language: "fa-IR",
   },
 });
 
@@ -66,8 +66,12 @@ export const getAiringTodayTV = (page = 1) => get("/tv/airing_today", { page });
 export const getPopularPeople = (page = 1) => get("/person/popular", { page });
 
 // ---- Genres ----
-export const getMovieGenres = () => get("/genre/movie/list");
-export const getTVGenres = () => get("/genre/tv/list");
+export const getMovieGenres = () => get("/genre/movie/list",{
+  language:'en'
+});
+export const getTVGenres = () => get("/genre/tv/list",{
+   language: "en",
+});
 
 // ---- Discover by genre ----
 export const discoverMovies = (genreId, page = 1) =>
