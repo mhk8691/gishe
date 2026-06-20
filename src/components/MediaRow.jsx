@@ -11,32 +11,31 @@ import PersonCard from "./PersonCard";
 import GenreCard from "./GenreCard";
 import CollectionCard from "./CollectionCard";
 
-// Horizontal scrollable slider row that renders different card types.
-// `variant`: 'media' | 'person' | 'genre' | 'collection'
+// variant: 'media' | 'person' | 'genre' | 'collection'
 export default function MediaRow({ items = [], variant = "media" }) {
   if (!items?.length) return null;
 
-  const renderCard = (item, index) => {
-    switch (variant) {
-      case "person":
-        return <PersonCard person={item} />;
-      case "genre":
-        return <GenreCard genre={item} />;
-      case "collection":
-        return <CollectionCard collection={item} />;
-      case "media":
-      default:
-        return <MediaCard item={item} />;
-    }
+  // Slide width config per variant
+  const WIDTHS = {
+    media:      { min: 140, max: 175, vw: 22 },
+    person:     { min: 130, max: 165, vw: 20 },
+    genre:      { min: 200, max: 280, vw: 26 },
+    collection: { min: 240, max: 340, vw: 28 },
   };
 
-  // Per-variant slide widths (a bit wider for collections/genres)
-  const slideWidth = {
-    media: { xs: 140, sm: 160, md: 175 },
-    person: { xs: 130, sm: 150, md: 165 },
-    genre: { xs: 180, sm: 220, md: 260 },
-    collection: { xs: 240, sm: 300, md: 340 },
-  }[variant];
+  const w = WIDTHS[variant] ?? WIDTHS.media;
+  const slideStyle = {
+    width: `clamp(${w.min}px, ${w.vw}vw, ${w.max}px)`,
+  };
+
+  const renderCard = (item) => {
+    switch (variant) {
+      case "person":     return <PersonCard person={item} />;
+      case "genre":      return <GenreCard genre={item} />;
+      case "collection": return <CollectionCard collection={item} />;
+      default:           return <MediaCard item={item} />;
+    }
+  };
 
   return (
     <Box sx={{ px: { xs: 1, md: 2 }, pb: 1 }}>
@@ -45,20 +44,15 @@ export default function MediaRow({ items = [], variant = "media" }) {
         navigation
         freeMode
         grabCursor
-        spaceBetween={14}
+        spaceBetween={12}
         slidesPerView="auto"
-        className="gisheh-row"
       >
         {items.map((item, i) => (
           <SwiperSlide
-            key={`${item.id ?? i}-${i}`}
-            style={{
-              width: `clamp(${slideWidth.xs}px, ${
-                variant === "collection" ? 28 : 22
-              }vw, ${slideWidth.md}px)`,
-            }}
+            key={`${variant}-${item.id ?? i}`}
+            style={slideStyle}
           >
-            {renderCard(item, i)}
+            {renderCard(item)}
           </SwiperSlide>
         ))}
       </Swiper>

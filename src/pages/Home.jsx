@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Box, Typography } from "@mui/material";
+import { Box } from "@mui/material";
 
 import HeroSlider from "../components/HeroSlider";
 import SectionHeader, { SectionHeaderPlain } from "../components/SectionHeader";
@@ -15,11 +15,37 @@ import {
   getPopularPeople,
   getMovieGenres,
   getTVGenres,
+  discoverMovies,
+  discoverTV,
   getCollectionDetail,
   FAMOUS_COLLECTIONS,
   normalizeMedia,
 } from "../api/tmdb";
 import { useFavorites } from "../context/FavoritesContext";
+
+// Fetch the backdrop of the most popular title for a genre.
+// We call discover directly here so we can grab backdrop_path easily.
+async function fetchGenreBackdrop(type, genreId) {
+  try {
+    const fn = type === "tv" ? discoverTV : discoverMovies;
+    const data = await fn(genreId, 1);
+    const hit = (data.results || []).find((r) => r.backdrop_path);
+    return hit?.backdrop_path ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Given a flat list of genres (each with id, name, type),
+// fire parallel requests and return a new array with `image` patched in.
+async function loadGenresWithImages(genres) {
+  const backdrops = await Promise.all(
+    genres.map((g) => fetchGenreBackdrop(g.type, g.id))
+  );
+  return genres.map((g, i) =>
+    backdrops[i] ? { ...g, image: backdrops[i] } : g
+  );
+}
 
 export default function Home() {
   const { list } = useFavorites();
@@ -36,14 +62,14 @@ export default function Home() {
   const [tvGenres, setTVGenres] = useState([]);
   const [collections, setCollections] = useState([]);
 
-  // Hero: trending
+  // ── Hero ──────────────────────────────────────────────────────────────────
   useEffect(() => {
     getTrending("week", 1)
       .then((d) => setTrending((d.results || []).slice(0, 7)))
       .finally(() => setTrendingLoading(false));
   }, []);
 
-  // Content rows (parallel)
+  // ── Main content rows ─────────────────────────────────────────────────────
   useEffect(() => {
     Promise.allSettled([
       getNowPlaying(1),
@@ -56,12 +82,16 @@ export default function Home() {
     ]).then(([movies, tv, topM, topT, ppl, mGenres, tGenres]) => {
       if (movies.status === "fulfilled")
         setNewMovies(movies.value.results.slice(0, 18).map(normalizeMedia));
+
       if (tv.status === "fulfilled")
         setUpdatedTV(tv.value.results.slice(0, 18).map(normalizeMedia));
+
       if (topM.status === "fulfilled")
         setTopMovies(topM.value.results.slice(0, 18).map(normalizeMedia));
+
       if (topT.status === "fulfilled")
         setTopTV(topT.value.results.slice(0, 18).map(normalizeMedia));
+
       if (ppl.status === "fulfilled")
         setPeople(
           ppl.value.results.slice(0, 15).map((p) => ({
@@ -74,29 +104,34 @@ export default function Home() {
               .join("، "),
           }))
         );
-      if (mGenres.status === "fulfilled")
-        setMovieGenres(
-          (mGenres.value.genres || []).slice(0, 12).map((g) => ({
-            ...g,
-            type: "movie",
-          }))
-        );
-      if (tGenres.status === "fulfilled")
-        setTVGenres(
-          (tGenres.value.genres || []).slice(0, 12).map((g) => ({
-            ...g,
-            type: "tv",
-          }))
-        );
+
+      // Genres: first set names immediately, then patch images in parallel
+      if (mGenres.status === "fulfilled") {
+        const base = (mGenres.value.genres || []).slice(0, 12).map((g) => ({
+          ...g,
+          type: "movie",
+        }));
+        setMovieGenres(base); // show names right away
+        loadGenresWithImages(base).then(setMovieGenres); // patch images when ready
+      }
+
+      if (tGenres.status === "fulfilled") {
+        const base = (tGenres.value.genres || []).slice(0, 12).map((g) => ({
+          ...g,
+          type: "tv",
+        }));
+        setTVGenres(base);
+        loadGenresWithImages(base).then(setTVGenres);
+      }
     });
   }, []);
 
-  // Famous collections
+  // ── Collections ───────────────────────────────────────────────────────────
   useEffect(() => {
     Promise.allSettled(
       FAMOUS_COLLECTIONS.slice(0, 10).map((c) => getCollectionDetail(c.id))
     ).then((results) => {
-      const list = results
+      const resolved = results
         .filter((r) => r.status === "fulfilled")
         .map((r) => ({
           id: r.value.id,
@@ -105,11 +140,11 @@ export default function Home() {
           backdrop: r.value.backdrop_path,
           partsCount: r.value.parts?.length,
         }));
-      setCollections(list);
+      setCollections(resolved);
     });
   }, []);
 
-  // Saved items (movie + tv combined for homepage row)
+  // ── Saved items ───────────────────────────────────────────────────────────
   const savedItems = [
     ...list("movie").map((i) => ({ ...i, type: "movie" })),
     ...list("tv").map((i) => ({ ...i, type: "tv" })),
@@ -117,26 +152,14 @@ export default function Home() {
 
   return (
     <Box>
-      {/* Hero */}
       <HeroSlider items={trending} loading={trendingLoading} />
 
-      {/* Updated TV */}
       <SectionHeader title="سریال‌های بروز شده" moreTo="/tv/updated" />
-      {updatedTV.length ? (
-        <MediaRow items={updatedTV} variant="media" />
-      ) : (
-        <RowSkeleton />
-      )}
+      {updatedTV.length ? <MediaRow items={updatedTV} variant="media" /> : <RowSkeleton />}
 
-      {/* New movies */}
       <SectionHeader title="فیلم‌های جدید" moreTo="/movies/new" />
-      {newMovies.length ? (
-        <MediaRow items={newMovies} variant="media" />
-      ) : (
-        <RowSkeleton />
-      )}
+      {newMovies.length ? <MediaRow items={newMovies} variant="media" /> : <RowSkeleton />}
 
-      {/* TV genres (no "view all") */}
       <SectionHeaderPlain title="ژانر سریال‌ها" />
       {tvGenres.length ? (
         <MediaRow items={tvGenres} variant="genre" />
@@ -144,23 +167,12 @@ export default function Home() {
         <RowSkeleton variant="genre" count={6} />
       )}
 
-      {/* Top 250 series */}
       <SectionHeader title="۲۵۰ سریال برتر IMDB" moreTo="/top?tab=tv" />
-      {topTV.length ? (
-        <MediaRow items={topTV} variant="media" />
-      ) : (
-        <RowSkeleton />
-      )}
+      {topTV.length ? <MediaRow items={topTV} variant="media" /> : <RowSkeleton />}
 
-      {/* Top 250 movies */}
       <SectionHeader title="۲۵۰ فیلم برتر IMDB" moreTo="/top?tab=movie" />
-      {topMovies.length ? (
-        <MediaRow items={topMovies} variant="media" />
-      ) : (
-        <RowSkeleton />
-      )}
+      {topMovies.length ? <MediaRow items={topMovies} variant="media" /> : <RowSkeleton />}
 
-      {/* Collections */}
       <SectionHeader title="فیلم‌های کالکشن‌دار" moreTo="/collections" />
       {collections.length ? (
         <MediaRow items={collections} variant="collection" />
@@ -168,7 +180,6 @@ export default function Home() {
         <RowSkeleton variant="collection" count={4} />
       )}
 
-      {/* Actors */}
       <SectionHeader title="بازیگرها" moreTo="/actors" />
       {people.length ? (
         <MediaRow items={people} variant="person" />
@@ -176,7 +187,6 @@ export default function Home() {
         <RowSkeleton variant="person" count={6} />
       )}
 
-      {/* Movie genres (no "view all") */}
       <SectionHeaderPlain title="ژانر فیلم‌ها" />
       {movieGenres.length ? (
         <MediaRow items={movieGenres} variant="genre" />
@@ -184,7 +194,6 @@ export default function Home() {
         <RowSkeleton variant="genre" count={6} />
       )}
 
-      {/* Saved lists */}
       {savedItems.length > 0 && (
         <>
           <SectionHeader title="لیست‌های ذخیره‌شده" moreTo="/favorites" />

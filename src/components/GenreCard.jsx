@@ -1,115 +1,94 @@
 import { useNavigate } from "react-router-dom";
 import { Box, Typography } from "@mui/material";
-import { toPersianDigits } from "../api/tmdb";
 
-// Image-style genre card with a "N+" count badge. Clicking navigates to the
-// genre page (movies or tv). No "view all" link is associated with it.
-// `genre` shape: { id, name, count?, type }
+// TMDB genre IDs are stable — map them to English names directly
+// so we don't rely on the fa-IR API response.
+const GENRE_NAMES = {
+  28: "Action",
+  12: "Adventure",
+  16: "Animation",
+  35: "Comedy",
+  80: "Crime",
+  99: "Documentary",
+  18: "Drama",
+  10751: "Family",
+  14: "Fantasy",
+  36: "History",
+  27: "Horror",
+  10402: "Music",
+  9648: "Mystery",
+  10749: "Romance",
+  878: "Sci-Fi",
+  10770: "TV Movie",
+  53: "Thriller",
+  10752: "War",
+  37: "Western",
+  // TV-only genres
+  10759: "Action & Adventure",
+  10762: "Kids",
+  10763: "News",
+  10764: "Reality",
+  10765: "Sci-Fi & Fantasy",
+  10766: "Soap",
+  10767: "Talk",
+  10768: "War & Politics",
+};
+
+const COLORS = [
+  ["#1a1a2e", "#e94560"],
+  ["#0f3460", "#533483"],
+  ["#b5179e", "#7209b7"],
+  ["#023e8a", "#0096c7"],
+  ["#1b4332", "#52b788"],
+  ["#7f5af0", "#2cb67d"],
+  ["#e63946", "#f4a261"],
+  ["#3a0ca3", "#4cc9f0"],
+  ["#6a0572", "#ab83a1"],
+  ["#d62828", "#f77f00"],
+  ["#204051", "#84a9ac"],
+  ["#2d6a4f", "#95d5b2"],
+];
+
+// genre shape: { id, name, type }
 export default function GenreCard({ genre }) {
   const navigate = useNavigate();
   if (!genre) return null;
 
-  const goTo = () => navigate(`/genre/${genre.type}/${genre.id}`);
+  const [c1, c2] = COLORS[genre.id % COLORS.length];
+  const label = GENRE_NAMES[genre.id] || genre.name;
 
   return (
     <Box
-      onClick={goTo}
+      onClick={() => navigate(`/genre/${genre.type}/${genre.id}`)}
       sx={{
+        width: "100%",
+        aspectRatio: "16 / 9",
+        borderRadius: "12px",
         cursor: "pointer",
-        position: "relative",
-        borderRadius: "13px",
-        overflow: "hidden",
-        aspectRatio: "16 / 10",
-        bgcolor: "#1F2A3A",
-        transition: "transform .25s",
-        "&:hover": { transform: "translateY(-4px)" },
-        "&:hover .overlay": { opacity: 0.85 },
+        background: `linear-gradient(135deg, ${c1}, ${c2})`,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        transition: "transform 0.25s, box-shadow 0.25s",
+        "&:hover": {
+          transform: "translateY(-3px)",
+          boxShadow: `0 8px 24px ${c1}88`,
+        },
       }}
     >
-      {/* Decorative gradient background unique per genre id */}
-      <Box
+      <Typography
         sx={{
-          position: "absolute",
-          inset: 0,
-          background: `linear-gradient(135deg, ${genreColor(genre.id)[0]}, ${
-            genreColor(genre.id)[1]
-          })`,
-        }}
-      />
-      <Box
-        className="overlay"
-        sx={{
-          position: "absolute",
-          inset: 0,
-          background:
-            "linear-gradient(to top, rgba(0,0,0,.8), rgba(0,0,0,.15))",
-          opacity: 0.9,
-          transition: "opacity .25s",
-        }}
-      />
-
-      {/* Count badge */}
-      {genre.count ? (
-        <Box
-          sx={{
-            position: "absolute",
-            top: 8,
-            left: 8,
-            bgcolor: "#0950CD",
-            color: "#fff",
-            fontSize: 11,
-            fontWeight: 700,
-            px: 1,
-            py: 0.3,
-            borderRadius: 2,
-            direction: "ltr",
-          }}
-        >
-          {toPersianDigits(genre.count)}+
-        </Box>
-      ) : null}
-
-      <Box
-        sx={{
-          position: "absolute",
-          inset: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
+          color: "#fff",
+          fontWeight: 800,
+          fontSize: { xs: "0.95rem", sm: "1.1rem" },
+          textAlign: "center",
+          px: 1.5,
+          userSelect: "none",
+          textShadow: "0 1px 6px rgba(0,0,0,0.5)",
         }}
       >
-        <Typography
-          sx={{
-            fontSize: { xs: 16, sm: 19 },
-            fontWeight: 800,
-            color: "#fff",
-            textShadow: "0 2px 8px rgba(0,0,0,.7)",
-            textAlign: "center",
-            px: 1,
-          }}
-        >
-          {genre.name}
-        </Typography>
-      </Box>
+        {label}
+      </Typography>
     </Box>
   );
-}
-
-// Deterministic two-color gradient per genre id
-function genreColor(id) {
-  const palette = [
-    ["#3a1c71", "#d76d77"],
-    ["#0f2027", "#2c5364"],
-    ["#41295a", "#2F0743"],
-    ["#16222A", "#3A6073"],
-    ["#480048", "#C04848"],
-    ["#1a2980", "#26d0ce"],
-    ["#360033", "#0b8793"],
-    ["#5f2c82", "#49a09d"],
-    ["#232526", "#414345"],
-    ["#870000", "#190a05"],
-    ["#1f4037", "#99f2c8"],
-    ["#0F2027", "#203A43"],
-  ];
-  return palette[id % palette.length];
 }
