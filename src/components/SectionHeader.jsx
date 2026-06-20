@@ -28,15 +28,15 @@ export default function SectionHeader({ title, moreTo, icon }) {
             "&::before": {
               content: '""',
               position: "absolute",
-              right: -10,
+              left: 0,
               top: "50%",
               transform: "translateY(-50%)",
               width: 4,
-              height: "70%",
+              height: "100%",
               bgcolor: "primary.main",
               borderRadius: 2,
             },
-            pr: 1,
+            pl: 2,
           }}
         >
           {title}
@@ -89,15 +89,15 @@ export function SectionHeaderPlain({ title, icon }) {
           "&::before": {
             content: '""',
             position: "absolute",
-            right: -10,
+            left: 0,
             top: "50%",
             transform: "translateY(-50%)",
             width: 4,
-            height: "70%",
+            height: "100%",
             bgcolor: "primary.main",
             borderRadius: 2,
           },
-          pr: 1,
+          pl: 1.5,
         }}
       >
         {title}

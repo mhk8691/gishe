@@ -1,10 +1,8 @@
-import { Box, Grid, Pagination, PaginationItem, Typography } from "@mui/material";
+import { Box, Grid, Pagination, PaginationItem } from "@mui/material";
 import { Link } from "react-router-dom";
 
 import MediaCard from "./MediaCard";
 
-// Responsive grid of media cards with pagination footer.
-// `items`: normalized media items [{id,type,title,...}]
 export default function MediaGrid({ items = [], page = 1, totalPages = 1, onPage }) {
   return (
     <Box>
@@ -15,7 +13,7 @@ export default function MediaGrid({ items = [], page = 1, totalPages = 1, onPage
             key={`${item.type}-${item.id}`}
             xs={6}
             sm={4}
-            md={3}
+            md={6}
             lg={2}
             xl={2}
           >
