@@ -156,7 +156,7 @@ export default function CollectionDetail() {
         width: {
           xs: '50%',   
           sm: '33.33%', 
-          md: '18%', 
+          md: '30%', 
         },
       }}
     >

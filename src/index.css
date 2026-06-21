@@ -52,7 +52,6 @@ ul {
 .swiper-button-next,
 .swiper-button-prev {
   color: #0950cd !important;
-  background: rgba(3, 3, 3, 0.75);
   width: 44px !important;
   height: 44px !important;
   border-radius: 50%;
