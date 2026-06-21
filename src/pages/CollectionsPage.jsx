@@ -49,7 +49,7 @@ export default function CollectionsPage() {
         width: {
           xs: '50%',   
           sm: '33.33%', 
-          md: '30%',   // 5 تا
+          md: '30%',  
         },
       }}>
               <CollectionCard collection={c} />

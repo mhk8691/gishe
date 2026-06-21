@@ -556,7 +556,6 @@ const title =
 }
 
 // ─── Section heading ──────────────────────────────────────────────
-// گرادیان to left چون MUI گرادیان CSS را mirror نمی‌کند
 function SectionHeading({ children }) {
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 ,justifyContent:'flex-end'}}>

@@ -114,7 +114,7 @@ export default function PersonDetail() {
         width: {
           xs: '50%',   
           sm: '33.33%', 
-          md: '18%',   // 5 تا
+          md: '18%',  
         },
       }}>
                 <MediaCard item={m} />

@@ -3,7 +3,6 @@ import { Box, Typography, IconButton, Link } from "@mui/material";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 
 // Section title row matching the reference site layout:
-// [Title ............ مشاهده همه →]
 // In RTL the "more" link appears on the left (end), arrow points back.
 export default function SectionHeader({ title, moreTo, icon }) {
   return (
