@@ -1,5 +1,4 @@
-import { Box, Pagination, PaginationItem } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Box, Pagination } from "@mui/material";
 
 import MediaCard from "./MediaCard";
 
@@ -36,15 +35,14 @@ export default function MediaGrid({ items = [], page = 1, totalPages = 1, onPage
             count={Math.min(totalPages, 500)}
             color="primary"
             size="large"
-            onChange={(e, p) => onPage(p)}
-            renderItem={(item) => (
-              <PaginationItem
-                component={Link}
-                to={!onPage ? `?page=${item.page}` : undefined}
-                {...item}
-                sx={{ color: "text.primary" }}
-              />
-            )}
+            onChange={(e, p) => onPage && onPage(p)}
+            siblingCount={1}
+            sx={{
+              "& .MuiPaginationItem-root": {
+                color: "text.primary",
+                fontWeight: 600,
+              },
+            }}
           />
         </Box>
       )}

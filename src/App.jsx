@@ -19,12 +19,12 @@ import ActorsPage from "./pages/ActorsPage";
 import CollectionsPage from "./pages/CollectionsPage";
 import NotFound from "./pages/NotFound";
 
-// Scrolls to top on every route change
+// Scrolls to top on every route change (including pagination / query changes)
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [pathname, search]);
   return null;
 }
 
